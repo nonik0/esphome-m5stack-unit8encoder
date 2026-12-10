@@ -108,7 +108,8 @@ bool M5StackUnit8Encoder::read_buttons() {
 
     bool update = false;
     for (int i = 0; i < ENCODER_COUNT; i++) {
-        this->read_register(BUTTON_REG + i, &buttonStates[i], 1);
+        if (this->read_register(BUTTON_REG + i, &buttonStates[i], 1) != i2c::ERROR_OK)
+            return false;
         update |= lastButtonStates[i] != buttonStates[i];
     }
 
@@ -121,7 +122,8 @@ bool M5StackUnit8Encoder::read_encoder_deltas() {
     bool update = false;
     for (int i = 0; i < ENCODER_COUNT; i++) {
         uint8_t valueBytes[4];
-        this->read_register(INCREMENT_REG + i * 4, valueBytes, 4);
+        if (this->read_register(INCREMENT_REG + i * 4, valueBytes, 4) != i2c::ERROR_OK)
+            return false;
         encDeltaStates[i] =
             valueBytes[0] | (valueBytes[1] << 8) | (valueBytes[2] << 16) | (valueBytes[3] << 24);
         update |= lastEncDeltaStates[i] != encDeltaStates[i];
@@ -133,7 +135,8 @@ bool M5StackUnit8Encoder::read_encoder_deltas() {
 bool M5StackUnit8Encoder::read_switch() {
     lastSwitchState = switchState;
 
-    this->read_register(SWITCH_REG, &switchState, 1);
+    if (this->read_register(SWITCH_REG, &switchState, 1) != i2c::ERROR_OK)
+        return false;
 
     return lastSwitchState != switchState;
 }
