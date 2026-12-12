@@ -47,7 +47,7 @@ void M5StackUnit8Encoder::update() {
     if (this->read_encoder_deltas()) {
         for (int32_t i = 0; i < ENCODER_COUNT; i++) {
             if (this->encDeltaStates[i] != 0 && this->encDeltaStates[i] != this->lastEncDeltaStates[i]) {
-                ESP_LOGD(TAG, "Turned: %d -> %d", i, this->encDeltaStates[i]);
+                ESP_LOGD(TAG, "Turned: %ld -> %ld", i, this->encDeltaStates[i]);
                 publish_state_(this->encoderDeltas[i], (float)encDeltaStates[i]);
             }
         }
