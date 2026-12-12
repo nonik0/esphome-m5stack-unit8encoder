@@ -106,12 +106,12 @@ void M5StackUnit8Encoder::publish_state_(sensor::Sensor *sensor, const float &st
 bool M5StackUnit8Encoder::read_buttons() {
     memcpy(lastButtonStates, buttonStates, ENCODER_COUNT);
 
+    if (this->read_register(BUTTON_REG, buttonStates, ENCODER_COUNT) != i2c::ERROR_OK)
+        return false;
+
     bool update = false;
-    for (int i = 0; i < ENCODER_COUNT; i++) {
-        if (this->read_register(BUTTON_REG + i, &buttonStates[i], 1) != i2c::ERROR_OK)
-            return false;
+    for (int i = 0; i < ENCODER_COUNT; i++)
         update |= lastButtonStates[i] != buttonStates[i];
-    }
 
     return update;
 }
@@ -119,13 +119,14 @@ bool M5StackUnit8Encoder::read_buttons() {
 bool M5StackUnit8Encoder::read_encoder_deltas() {
     memcpy(lastEncDeltaStates, encDeltaStates, ENCODER_COUNT*4);
 
+    uint8_t valueBytes[ENCODER_COUNT * 4];
+    if (this->read_register(INCREMENT_REG, valueBytes, ENCODER_COUNT * 4) != i2c::ERROR_OK)
+        return false;
+
     bool update = false;
     for (int i = 0; i < ENCODER_COUNT; i++) {
-        uint8_t valueBytes[4];
-        if (this->read_register(INCREMENT_REG + i * 4, valueBytes, 4) != i2c::ERROR_OK)
-            return false;
         encDeltaStates[i] =
-            valueBytes[0] | (valueBytes[1] << 8) | (valueBytes[2] << 16) | (valueBytes[3] << 24);
+            valueBytes[i*4] | (valueBytes[i*4+1] << 8) | (valueBytes[i*4+2] << 16) | (valueBytes[i*4+3] << 24);
         update |= lastEncDeltaStates[i] != encDeltaStates[i];
     }
 
